@@ -1,0 +1,254 @@
+// ==================== Базовый класс SmartDevice ====================
+open class SmartDevice(val name: String, val category: String) {
+    var deviceStatus = "off"
+        protected set
+
+    open val deviceType: String = "unknown"
+
+    open fun turnOn() {
+        deviceStatus = "on"
+        println("$name включён")
+    }
+
+    open fun turnOff() {
+        deviceStatus = "off"
+        println("$name выключен")
+    }
+
+    fun printDeviceInfo() {
+        println("Device name: $name, category: $category, type: $deviceType")
+    }
+}
+
+// ==================== Класс SmartTvDevice ====================
+class SmartTvDevice(deviceName: String, deviceCategory: String) :
+    SmartDevice(name = deviceName, category = deviceCategory) {
+
+    override val deviceType = "Smart TV"
+
+    private var currentVolume = 10
+        set(value) {
+            if (value in 0..100) {
+                field = value
+                println("Громкость установлена на $field")
+            }
+        }
+
+    private var currentChannel = 1
+        set(value) {
+            if (value in 1..200) {
+                field = value
+                println("Канал переключён на $field")
+            }
+        }
+
+    override fun turnOn() {
+        super.turnOn()
+        println(
+            "Smart TV включён, уровень громкости $currentVolume, канал $currentChannel"
+        )
+    }
+
+    override fun turnOff() {
+        super.turnOff()
+        println("Smart TV выключен")
+    }
+
+    fun increaseVolume() {
+        if (deviceStatus == "on") {
+            currentVolume += 1
+        }
+    }
+
+    fun decreaseVolume() {
+        if (deviceStatus == "on") {
+            currentVolume -= 1
+        }
+    }
+
+    fun nextChannel() {
+        if (deviceStatus == "on") {
+            currentChannel += 1
+        }
+    }
+
+    fun previousChannel() {
+        if (deviceStatus == "on") {
+            currentChannel -= 1
+        }
+    }
+}
+
+class SmartLightDevice(deviceName: String, deviceCategory: String) :
+    SmartDevice(name = deviceName, category = deviceCategory) {
+
+    override val deviceType = "Smart Light"
+
+    private var brightnessLevel = 0
+        set(value) {
+            if (value in 0..100) {
+                field = value
+                println("Яркость установлена на $field%")
+            }
+        }
+
+    override fun turnOn() {
+        super.turnOn()
+        brightnessLevel = 50
+        println("Smart Light включён, яркость $brightnessLevel%")
+    }
+
+    override fun turnOff() {
+        super.turnOff()
+        brightnessLevel = 0
+        println("Smart Light выключен")
+    }
+
+    fun increaseBrightness() {
+        if (deviceStatus == "on") {
+            brightnessLevel += 10
+        }
+    }
+
+    fun decreaseBrightness() {
+        if (deviceStatus == "on") {
+            brightnessLevel -= 10
+        }
+    }
+}
+
+// ==================== Класс SmartHome ====================
+class SmartHome(
+    val smartTvDevice: SmartTvDevice,
+    val smartLightDevice: SmartLightDevice
+) {
+    var deviceTurnOnCount = 0
+        private set
+
+    fun turnOnTv() {
+        if (smartTvDevice.deviceStatus != "on") {
+            smartTvDevice.turnOn()
+            deviceTurnOnCount++
+        }
+    }
+
+    fun turnOffTv() {
+        if (smartTvDevice.deviceStatus != "off") {
+            smartTvDevice.turnOff()
+        }
+    }
+
+    fun turnOnLight() {
+        if (smartLightDevice.deviceStatus != "on") {
+            smartLightDevice.turnOn()
+            deviceTurnOnCount++
+        }
+    }
+
+    fun turnOffLight() {
+        if (smartLightDevice.deviceStatus != "off") {
+            smartLightDevice.turnOff()
+        }
+    }
+
+    fun increaseTvVolume() {
+        if (smartTvDevice.deviceStatus == "on") {
+            smartTvDevice.increaseVolume()
+        } else {
+            println("Smart TV выключен, нельзя изменить громкость")
+        }
+    }
+
+    fun decreaseTvVolume() {
+        if (smartTvDevice.deviceStatus == "on") {
+            smartTvDevice.decreaseVolume()
+        } else {
+            println("Smart TV выключен, нельзя изменить громкость")
+        }
+    }
+
+    fun nextTvChannel() {
+        if (smartTvDevice.deviceStatus == "on") {
+            smartTvDevice.nextChannel()
+        } else {
+            println("Smart TV выключен, нельзя переключить канал")
+        }
+    }
+
+    fun changeTvChannelToPrevious() {
+        if (smartTvDevice.deviceStatus == "on") {
+            smartTvDevice.previousChannel()
+        } else {
+            println("Smart TV выключен, нельзя переключить канал")
+        }
+    }
+
+    fun increaseLightBrightness() {
+        if (smartLightDevice.deviceStatus == "on") {
+            smartLightDevice.increaseBrightness()
+        } else {
+            println("Smart Light выключен, нельзя изменить яркость")
+        }
+    }
+
+    fun decreaseLightBrightness() {
+        if (smartLightDevice.deviceStatus == "on") {
+            smartLightDevice.decreaseBrightness()
+        } else {
+            println("Smart Light выключен, нельзя изменить яркость")
+        }
+    }
+
+    fun printSmartTvInfo() {
+        smartTvDevice.printDeviceInfo()
+        println("Текущий статус: ${smartTvDevice.deviceStatus}")
+    }
+
+    fun printSmartLightInfo() {
+        smartLightDevice.printDeviceInfo()
+        println("Текущий статус: ${smartLightDevice.deviceStatus}")
+    }
+}
+
+// ==================== Функция main() для тестирования ====================
+fun main() {
+    // Создаём устройства
+    val tv = SmartTvDevice("Samsung QLED", "Телевизоры")
+    val light = SmartLightDevice("Xiaomi Lamp", "Освещение")
+    val smartHome = SmartHome(tv, light)
+
+    println("=== Тестирование умного дома ===\n")
+
+    // 1. Включаем TV и проверяем методы
+    smartHome.turnOnTv()
+    smartHome.increaseTvVolume()
+    smartHome.increaseTvVolume()
+    smartHome.decreaseTvVolume()
+    smartHome.nextTvChannel()
+    smartHome.changeTvChannelToPrevious()
+    smartHome.printSmartTvInfo()
+
+    println("\n---\n")
+
+    // 2. Включаем свет и проверяем методы
+    smartHome.turnOnLight()
+    smartHome.increaseLightBrightness()
+    smartHome.increaseLightBrightness()
+    smartHome.decreaseLightBrightness()
+    smartHome.printSmartLightInfo()
+
+    println("\n---\n")
+
+    // 3. Пробуем выполнить действия на выключенных устройствах
+    smartHome.turnOffTv()
+    smartHome.decreaseTvVolume()  // Должно вывести сообщение об ошибке
+    smartHome.turnOffLight()
+    smartHome.decreaseLightBrightness()  // Должно вывести сообщение об ошибке
+
+    println("\n---\n")
+
+    // 4. Снова включаем и проверяем счётчик включений
+    smartHome.turnOnTv()  // Уже включён, счётчик не увеличится
+    smartHome.turnOnLight()
+    println("Устройства включались ${smartHome.deviceTurnOnCount} раз(а)")
+}
